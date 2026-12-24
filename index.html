@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nolvus resources</title>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;800&family=Alegreya+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#232325;--ink:#ececec;--soft:#b0b0b4;--line:#47474b;--link:#ff9a3c;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.05rem/1.55 "Alegreya Sans",sans-serif}
+main{max-width:42rem;margin:auto;padding:3rem 1.25rem}
+h1,h2{font-family:Alegreya,serif;line-height:1.1}
+h1{font-size:clamp(3rem,14vw,5.5rem);margin:0;color:var(--link)}
+h2{margin:2.5rem 0 0;color:var(--link);border-bottom:2px solid var(--link);padding-bottom:.3rem}
+p{color:var(--soft)}
+a{color:var(--link)}
+input{width:100%;box-sizing:border-box;font:inherit;padding:.7rem;background:transparent;color:var(--ink);border:1px solid var(--line)}
+ul{list-style:none;padding:0;margin:0}
+li{padding:.8rem 0;border-bottom:1px solid var(--line)}
+li a{font-weight:700}
+li span{display:block;color:var(--soft)}
+</style>
+</head>
+<body>
+<main>
+<h1>Nolvus</h1>
+<p>Guides, downloads and help for the Nolvus Skyrim modlist, in one place.</p>
+<p><strong>Before you install:</strong> use an SSD, not an HDD, and start from a fresh, legal copy of Skyrim Anniversary Edition (or Special Edition with the Anniversary Upgrade).</p>
+<input id="q" type="search" placeholder="Search resources" aria-label="Search resources">
+<div id="list"></div>
+<p id="none" hidden>No matches. Try a shorter word.</p>
+<p>Community resource page. Skyrim is a trademark of Bethesda.</p>
+</main>
+<script>
+// Add resources here: [name, link, short description]
+const data = {
+  "Start here": [
+    ["Official website", "https://www.nolvus.net/", "Installer, news and Discord invite"],
+    ["Ascension setup guide", "https://nolvus.net/guide/asc/setup", "Requirements and game setup, manual install"]
+  ],
+  "Visuals and controls": [
+    ["Controller support", "https://www.nexusmods.com/skyrimspecialedition/mods/99978", "Listed as official for Nolvus and LoreRim"],
+    ["ReShade preset", "https://www.nexusmods.com/skyrimspecialedition/mods/101808", "Community preset for Ascension"],
+    ["ENB preset", "https://www.nexusmods.com/skyrimspecialedition/mods/111431", "Community preset built on Nolvus"]
+  ]
+};
+for (const [group, items] of Object.entries(data)) {
+  const s = document.createElement("section");
+  s.innerHTML = `<h2>${group}</h2><ul>` + items.map(([n,u,d]) => `<li><a href="${u}">${n}</a><span>${d}</span></li>`).join("") + "</ul>";
+  list.append(s);
+}
+q.oninput = () => {
+  const t = q.value.toLowerCase();
+  let total = 0;
+  for (const s of list.children) {
+    let n = 0;
+    for (const li of s.querySelectorAll("li")) {
+      li.hidden = !li.textContent.toLowerCase().includes(t);
+      if (!li.hidden) n++;
+    }
+    s.hidden = !n;
+    total += n;
+  }
+  none.hidden = total > 0;
+};
+</script>
+</body>
+</html>
