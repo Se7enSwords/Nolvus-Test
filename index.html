@@ -113,5 +113,28 @@ addEventListener("hashchange",show);show();
   })();
 })();
 </script>
+<canvas id="snow" style="position:fixed;inset:0;pointer-events:none;z-index:9999"></canvas>
+<script>
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = document.getElementById('snow'), x = c.getContext('2d');
+  const size = () => { c.width = innerWidth; c.height = innerHeight; };
+  size(); addEventListener('resize', size);
+  const flakes = Array.from({length: 120}, () => ({
+    x: Math.random(), y: Math.random(), r: Math.random()*2+1, s: Math.random()+0.5
+  }));
+  (function draw() {
+    x.clearRect(0, 0, c.width, c.height);
+    x.fillStyle = 'rgba(255,255,255,0.8)';
+    for (const f of flakes) {
+      f.y = (f.y + f.s / c.height) % 1;
+      x.beginPath();
+      x.arc(f.x*c.width + Math.sin(f.y*20)*10, f.y*c.height, f.r, 0, 7);
+      x.fill();
+    }
+    requestAnimationFrame(draw);
+  })();
+})();
+</script>
 </body>
 </html>
