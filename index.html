@@ -621,7 +621,7 @@ footer { border-top: 1px solid var(--line); padding-block: 1.5rem 2.5rem; color:
   const size = () => { c.width = innerWidth; c.height = innerHeight; };
   size(); addEventListener('resize', size);
   const colours = ['#d9531e', '#e8871e', '#f2b134', '#b8321a'];
-  const leaves = Array.from({length: 50}, (_, i) => ({
+  const leaves = Array.from({length: 35}, (_, i) => ({
     x: Math.random(), y: Math.random(),
     r: Math.random()*4+4, s: Math.random()*0.7+0.5,
     a: Math.random()*6, c: colours[i % 4]
