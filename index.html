@@ -1,5 +1,18 @@
 <!doctype html>
 <html lang="en">
+<style>
+  html { background: #131315; }
+  body { background: transparent !important; }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)),
+      url("4429.webp") center / cover no-repeat;
+  }
+</style>    
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -90,47 +103,37 @@ function show(){
 }
 addEventListener("hashchange",show);show();
 </script>
-<canvas id="snow" style="position:fixed;inset:0;pointer-events:none;z-index:9999"></canvas>
+<canvas id="leaves" style="position:fixed;inset:0;pointer-events:none;z-index:9999"></canvas>
 <script>
 (() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const c = document.getElementById('snow'), x = c.getContext('2d');
+  const c = document.getElementById('leaves'), x = c.getContext('2d');
   const size = () => { c.width = innerWidth; c.height = innerHeight; };
   size(); addEventListener('resize', size);
-  const flakes = Array.from({length: 120}, () => ({
-    x: Math.random(), y: Math.random(), r: Math.random()*2+1, s: Math.random()+0.5
+  const colours = ['#d9531e', '#e8871e', '#f2b134', '#b8321a'];
+  const leaves = Array.from({length: 50}, (_, i) => ({
+    x: Math.random(), y: Math.random(),
+    r: Math.random()*4+4, s: Math.random()*0.7+0.5,
+    a: Math.random()*6, c: colours[i % 4]
   }));
+  let t = 0;
   (function draw() {
+    t += 0.01;
     x.clearRect(0, 0, c.width, c.height);
-    x.fillStyle = 'rgba(255,255,255,0.8)';
-    for (const f of flakes) {
-      f.y = (f.y + f.s / c.height) % 1;
+    for (const l of leaves) {
+      l.y += l.s / c.height;
+      if (l.y > 1.05) { l.y = -0.05; l.x = Math.random(); }
+      x.save();
+      x.translate(l.x*c.width + Math.sin(t + l.a)*40, l.y*c.height);
+      x.rotate(t*l.s + l.a);
+      x.scale(1, Math.abs(Math.cos(t*2 + l.a))*0.7 + 0.3);
+      x.fillStyle = l.c;
       x.beginPath();
-      x.arc(f.x*c.width + Math.sin(f.y*20)*10, f.y*c.height, f.r, 0, 7);
+      x.moveTo(-l.r*1.5, 0);
+      x.quadraticCurveTo(0, -l.r, l.r*1.5, 0);
+      x.quadraticCurveTo(0, l.r, -l.r*1.5, 0);
       x.fill();
-    }
-    requestAnimationFrame(draw);
-  })();
-})();
-</script>
-<canvas id="snow" style="position:fixed;inset:0;pointer-events:none;z-index:9999"></canvas>
-<script>
-(() => {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const c = document.getElementById('snow'), x = c.getContext('2d');
-  const size = () => { c.width = innerWidth; c.height = innerHeight; };
-  size(); addEventListener('resize', size);
-  const flakes = Array.from({length: 120}, () => ({
-    x: Math.random(), y: Math.random(), r: Math.random()*2+1, s: Math.random()+0.5
-  }));
-  (function draw() {
-    x.clearRect(0, 0, c.width, c.height);
-    x.fillStyle = 'rgba(255,255,255,0.8)';
-    for (const f of flakes) {
-      f.y = (f.y + f.s / c.height) % 1;
-      x.beginPath();
-      x.arc(f.x*c.width + Math.sin(f.y*20)*10, f.y*c.height, f.r, 0, 7);
-      x.fill();
+      x.restore();
     }
     requestAnimationFrame(draw);
   })();
