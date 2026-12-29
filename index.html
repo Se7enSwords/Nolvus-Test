@@ -614,43 +614,39 @@ footer { border-top: 1px solid var(--line); padding-block: 1.5rem 2.5rem; color:
   }
 </style>
 <style>
-  /* Spinning wheel */
-  #grid { display: block; position: relative; height: calc(100vh - 10rem); height: calc(100dvh - 10rem); scroll-margin-top: 9.5rem; overflow-y: auto; scroll-snap-type: y mandatory; padding: 18vh 0; scrollbar-width: thin; }
-  #grid .slot { max-width: 46rem; margin: 0 auto 2rem; scroll-snap-align: center; scroll-snap-stop: always; }
-  #grid .sec { max-height: 46vh; overflow-y: auto; background: rgba(21,21,22,0.96); transition: opacity .2s ease-out, transform .2s ease-out; }
+  /* One section at a time, picked from the menu */
+  #grid { display: block; max-width: 46rem; margin: 0 auto; }
+  #grid .sec { display: none; background: rgba(21,21,22,0.94); }
+  #grid .sec.on { display: block; animation: swap .35s ease-out; }
+  #jump { justify-content: safe center; flex-wrap: nowrap; overflow-x: auto; }
+  #jump li { flex: none; }
+  @media (max-width: 600px) { .intro h1 { font-size: 1.35rem !important; } .help-note { display: none; } }
+  #jump a.on { color: var(--bg); background: var(--gold); border-color: var(--gold); }
+  .intro { padding-block: 1.25rem 0.75rem !important; }
+  @keyframes swap { from { opacity: 0; transform: translateX(24px); } }
+  @media (prefers-reduced-motion: reduce) { #grid .sec.on { animation: none; } }
 </style>
 <script>
 (() => {
-  const grid = document.getElementById('grid');
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
-  let queued = false;
-  function roll() {
-    queued = false;
-    const H = grid.clientHeight, mid = grid.scrollTop + H / 2;
-    for (const slot of grid.children) {
-      const sec = slot.firstElementChild;
-      const d = Math.max(-1, Math.min(1, (slot.offsetTop + slot.offsetHeight / 2 - mid) / (H * 0.5)));
-      sec.style.opacity = 1 - Math.min(1, Math.abs(d) * 1.5) * 0.85;
-      sec.style.transformOrigin = d > 0 ? '50% 0' : '50% 100%';
-      sec.style.transform = still.matches ? 'none'
-        : `perspective(700px) rotateX(${-d * 75}deg) scale(${1 - Math.abs(d) * 0.1})`;
-    }
+  const grid = document.getElementById('grid'), jump = document.getElementById('jump');
+  let current = location.hash.slice(1);
+  function show(id) {
+    const secs = [...grid.querySelectorAll('.sec')];
+    if (!secs.length) return;
+    current = (secs.find(s => s.id === id) || secs[0]).id;
+    secs.forEach(s => s.classList.toggle('on', s.id === current));
+    jump.querySelectorAll('a').forEach(a => a.classList.toggle('on', a.hash === '#' + current));
   }
-  function queue() { if (!queued) { queued = true; requestAnimationFrame(roll); } }
-  function wrap() {
-    for (const sec of grid.querySelectorAll(':scope > .sec')) {
-      const slot = document.createElement('div');
-      slot.className = 'slot';
-      sec.before(slot);
-      slot.append(sec);
-    }
-    queue();
-  }
-  grid.addEventListener('scroll', queue, { passive: true });
-  addEventListener('resize', queue);
-  addEventListener('hashchange', queue);
-  new MutationObserver(wrap).observe(grid, { childList: true });
-  wrap();
+  jump.addEventListener('click', e => {
+    const a = e.target.closest('a');
+    if (!a) return;
+    e.preventDefault();
+    try { history.replaceState(null, '', a.hash); } catch (err) {}
+    show(a.hash.slice(1));
+  });
+  addEventListener('hashchange', () => show(location.hash.slice(1)));
+  new MutationObserver(() => show(current)).observe(grid, { childList: true });
+  show(current);
 })();
 </script>
 <canvas id="leaves" style="position:fixed;inset:0;pointer-events:none;z-index:9999"></canvas>
