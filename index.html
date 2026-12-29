@@ -616,7 +616,7 @@ footer { border-top: 1px solid var(--line); padding-block: 1.5rem 2.5rem; color:
 <style>
   /* HUD roll */
   #grid { grid-template-columns: minmax(0, 46rem); justify-content: center; gap: 5rem; position: relative; padding-bottom: 45vh; }
-  #grid .sec { background: rgba(21,21,22,0.96); will-change: transform, opacity; transition: opacity .15s linear, transform .15s linear; }
+  #grid .sec { background: rgba(21,21,22,0.96); will-change: transform, opacity; transition: opacity .25s ease-out, transform .25s ease-out; }
   #grid .sec:focus-within { opacity: 1 !important; transform: none !important; }
 </style>
 <script>
@@ -630,11 +630,11 @@ footer { border-top: 1px solid var(--line); padding-block: 1.5rem 2.5rem; color:
     for (const sec of grid.querySelectorAll('.sec')) {
       const a = top + sec.offsetTop, b = a + sec.offsetHeight;
       const gap = a > line ? a - line : b < line ? b - line : 0;
-      const d = Math.max(-1, Math.min(1, gap / (innerHeight * 0.3)));
+      const d = Math.max(-1, Math.min(1, gap / (innerHeight * 0.45)));
       sec.style.opacity = 1 - Math.abs(d) * 0.85;
       sec.style.transformOrigin = d > 0 ? '50% 0' : '50% 100%';
       sec.style.transform = still.matches ? 'none'
-        : `perspective(1000px) rotateX(${-d * 28}deg) scale(${1 - Math.abs(d) * 0.08})`;
+        : `perspective(700px) rotateX(${-d * 75}deg) scale(${1 - Math.abs(d) * 0.08})`;
     }
   }
   function queue() { if (!queued) { queued = true; requestAnimationFrame(roll); } }
